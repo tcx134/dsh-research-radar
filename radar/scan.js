@@ -452,7 +452,9 @@ export async function backfillPercentiles(store, options = {}) {
     }
   }
 
-  const checkedAt = nowIso()
+  // 时间戳必须用同一个 `now`：调用方一旦注入了时间（测试、补历史数据），
+  // 这里再读真实时钟就会让「刚查过」的判定错位，下次一进来又当成陈旧重查。
+  const checkedAt = new Date(now).toISOString()
   // id → {percentile, quality}；percentile 为 null 表示这次仍然查不到（只打时间戳）
   const updates = new Map()
   for (const item of pending) {

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Research frontier radar: monitor new papers for your topics, summarize them with the LLM, and push a digest to the panel and by email.",
+  "description": "Track new papers for your research topics: LLM summaries, journal quartiles, and digest emails in the DeepSeek Harness panel.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -34,11 +34,16 @@
     "test": "node --test test/*.test.js"
   },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": ["@deepseek-ai/dsh-client-ui-slots", "@deepseek-ai/dsh-client-locale"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-locale"
+      ]
     }
   }
 }

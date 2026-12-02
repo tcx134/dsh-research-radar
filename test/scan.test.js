@@ -649,6 +649,19 @@ test('backfillPercentiles 空库与上游抛错都安全返回 0', async (t) => 
   )
 })
 
+test('backfillPercentiles 写回的时间戳跟着注入的 now 走，不读真实时钟', async (t) => {
+  const { store } = await storeWithMissingPercentile(t)
+  const fixed = Date.parse('2026-11-10T00:00:00.000Z')
+  await backfillPercentiles(store, {
+    now: fixed,
+    percentileResolver: async () => ({ '10.1016/j.ijthermalsci.2023.108796': 88 }),
+  })
+  const state = await store.load()
+  // 2026-12 之后跑单测时，真实时钟会让「40 天后」这个注入时间反而变成「刚查过」，
+  // 于是本该重查的用例安静地跳过断言。戳必须来自 now。
+  assert.equal(state.items[0].citationPercentileAt, new Date(fixed).toISOString())
+})
+
 test('backfillQuality 会给缺 ISSN 的老论文补 ISSN 并落盘', async (t) => {
   const { store } = await storeWithDoiOnly(t)
   const journals = new Map([
